@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<!-- ====================================================
+     เว็บไซต์แนะนำ VTuber: Kisane Miko Ch — キサネミコ
+     ประกอบด้วย 3 หน้าหลัก:
+       หน้า 1 — โปรไฟล์ตัวละคร
+       หน้า 2 — ช่อง YouTube
+       หน้า 3 — อวยพรวันเกิด
+==================================================== -->
+
+<head>
+  <!-- ── ข้อมูลพื้นฐานของเว็บ ── -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LIMESALTZ</title>
+
+  <!-- ── โหลดฟอนต์จาก Google Fonts ── -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700&family=Cinzel+Decorative:wght@700&family=Zen+Kaku+Gothic+New:wght@300;400;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+
+    /* ══════════════════════════════════════════════
+       1. ตัวแปรสีและค่าพื้นฐาน (CSS Variables)
+    ══════════════════════════════════════════════ */
+    :root {
+      /* 🍋 ธีมเลมอนวันเกิด — เหลือง & เขียวสดใส */
+      --green-main:   #a3e635;   /* lime-400 */
+      --green-bright: #d9f99d;   /* lime-200 */
+      --green-neon:   #84cc16;   /* lime-500 */
+      --green-dark:   #3f6212;   /* lime-800 */
+      --green-mid:    #bef264;   /* lime-300 */
+
+      /* สีพื้นหลัง — ครีมสว่าง วันเกิดสดใส */
+      --bg-dark:   #fefce8;   /* yellow-50 */
+      --bg-card:   #fef9c3;   /* yellow-100 */
+      --bg-panel:  #fef08a;   /* yellow-200 */
+
+      /* สีเน้น — เหลืองเลมอน */
+      --accent-gold: #eab308;   /* yellow-500 */
+
+      /* สีตัวอักษร */
+      --text-light: #1a2e05;   /* dark green for readability */
+      --text-muted: #4d7c0f;   /* lime-700 */
+    }
+
+
+    /* ══════════════════════════════════════════════
+       2. สไตล์ Global — ใช้กับทุกองค์ประกอบ
+    ══════════════════════════════════════════════ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Zen Kaku Gothic New', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      overflow-x: hidden;
+      cursor: default;
+    }
+ * { color: black !important; }
+
+    /* ══════════════════════════════════════════════
+       3. ระบบหน้า (Page System)
+       — ซ่อนทุกหน้า แสดงเฉพาะหน้าที่มี class "active"
+    ══════════════════════════════════════════════ */
+    .page {
+      display: none;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .page.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* แอนิเมชันเปลี่ยนหน้า — เลื่อนขึ้นพร้อม fade in */
+    @keyframes page-in {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .page.active > * {
+      animation: page-in 0.5s ease forwards;
+    }
+
+
+    /* ══════════════════════════════════════════════
+       4. พื้นหลังประกอบ (Background Layers)
+       — วางซ้อนกันแบบ fixed เพื่อสร้างบรรยากาศ
+    ══════════════════════════════════════════════ */
+
+    /* แสง Ambient — วงกลมเรืองแสงสีเหลืองเลมอน */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 30%, rgba(250,240,80,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 70%, rgba(163,230,53,0.14) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 60% at 50% 50%, rgba(253,224,71,0.12) 0%, transparent 80%);
+    }
+
+    /* ตาราง Grid บนพื้นหลัง — ลายเลมอนสดใส */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(163,230,53,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(163,230,53,0.08) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+  
+
+
+    /* ══════════════════════════════════════════════
+       5. อนุภาคลอยขึ้น (Floating Particles)
+       — จุดสีเขียวลอยขึ้นจากด้านล่างสร้างบรรยากาศ
+    ══════════════════════════════════════════════ */
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: #facc15;
+      border-radius: 50%;
+      opacity: 0;
+      animation: float-up linear infinite;
+    }
+
+    /* แอนิเมชันอนุภาค — ลอยขึ้นจากล่างสุดไปบนสุด */
+    @keyframes float-up {
+      0%   { transform: translateY(100vh) translateX(0);               opacity: 0;   }
+      10%  {                                                            opacity: 0.6; }
+      90%  {                                                            opacity: 0.3; }
+      100% { transform: translateY(-10vh) translateX(var(--dx, 20px)); opacity: 0;   }
+    }
+
+
+    /* ══════════════════════════════════════════════
+       6. หน้า 1 — โปรไฟล์ตัวละคร (Profile Page)
+    ══════════════════════════════════════════════ */
+
+    /* Layout หน้า 1 — เริ่มจากด้านบน */
+    #page1 {
+      justify-content: flex-start;
+      padding: 0;
+    }
+
+    /* ── แบนเนอร์หัวหน้า (Hero Banner) ── */
+    .hero-header {
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-banner {
+      width: 100%;
+      height: 220px;
+      background: linear-gradient(135deg, #fef9c3 0%, #d9f99d 40%, #fef08a 70%, #fefce8 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-banner-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      z-index: 0;
+    }
+    .hero-banner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.25);
+      z-index: 1;
+    }
+    .banner-title { z-index: 2; }
+    .banner-torii { z-index: 2; }
+
+    /* ลายตาราง Diagonal บนแบนเนอร์ */
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient( 45deg, transparent, transparent 20px, rgba(163,230,53,0.10) 20px, rgba(163,230,53,0.10) 21px),
+        repeating-linear-gradient(-45deg, transparent, transparent 20px, rgba(250,204,21,0.08) 20px, rgba(250,204,21,0.08) 21px);
+    }
+
+    /* ไอคอนโทริอิ (ประตูศาลเจ้า) ขนาดใหญ่ด้านขวา */
+    .banner-torii {
+      position: absolute;
+      font-size: 8rem;
+      opacity: 0.04;
+      right: 5%;
+      top: 50%;
+      transform: translateY(-50%);
+      line-height: 1;
+    }
+
+    /* ชื่อช่องบนแบนเนอร์ */
+    .banner-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.4rem, 4vw, 2.4rem);
+      letter-spacing: 0.15em;
+      color: #4d7c0f;
+      text-shadow: 0 0 30px rgba(163,230,53,0.5), 0 0 60px rgba(250,204,21,0.3);
+      z-index: 1;
+      text-align: center;
+    }
+
+    /* ชื่อภาษาญี่ปุ่นใต้ชื่อหลัก */
+    .banner-jp {
+      display: block;
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.5em;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-weight: 300;
+    }
+
+    /* ── กรอบการ์ดโปรไฟล์ (Profile Card) ── */
+    .profile-section {
+      width: 100%;
+      max-width: 1000px;
+      padding: 0 24px 40px;
+      z-index: 1;
+      margin-top: -40px; /* ซ้อนทับแบนเนอร์เล็กน้อย */
+    }
+
+    .profile-card {
+      background: linear-gradient(135deg, rgba(254,252,232,0.97) 0%, rgba(254,249,195,0.98) 100%);
+      border: 1px solid rgba(163,230,53,0.35);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(163,230,53,0.15), 0 20px 60px rgba(234,179,8,0.1);
+      backdrop-filter: blur(20px);
+    }
+
+    /* ── ส่วนบนการ์ด: โมเดล + ชื่อ ── */
+    .profile-top {
+      display: flex;
+      gap: 32px;
+      padding: 32px 36px 28px;
+      align-items: flex-end;
+      border-bottom: 1px solid rgba(163,230,53,0.2);
+    }
+
+    /* กรอบแสดงโมเดล VTuber */
+    .model-frame {
+      flex-shrink: 0;
+      width: 200px;
+      height: 260px;
+      position: relative;
+    }
+
+    /* พื้นหลังภายในกรอบโมเดล */
+    .model-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background: transparent;
+      border: 1px solid rgba(163,230,53,0.45);
+      overflow: hidden;
+    }
+
+    /* รูป VTuber จริง */
+    .model-bg img.vtuber-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 16px;
+      display: block;
+    }
+
+    /* แสง Radial ภายในกรอบโมเดล */
+    .model-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(250,204,21,0.12) 0%, transparent 60%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    @keyframes float-model {
+      0%, 100% { transform: translateY(0);   }
+      50%       { transform: translateY(-6px); }
+    }
+
+    /* แสง Glow ด้านล่างโมเดล */
+    .model-glow {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 30px;
+      background: radial-gradient(ellipse, rgba(163,230,53,0.45) 0%, transparent 70%);
+      filter: blur(8px);
+      z-index: 2;
+    }
+
+    /* มุมตกแต่งกรอบโมเดล — 4 มุม */
+    .model-corner {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--green-main);
+      border-style: solid;
+      border-width: 0;
+      z-index: 2;
+    }
+    .model-corner.tl { top: 6px;    left: 6px;  border-top-width: 2px;    border-left-width: 2px;  border-radius: 4px 0 0 0; }
+    .model-corner.tr { top: 6px;    right: 6px; border-top-width: 2px;    border-right-width: 2px; border-radius: 0 4px 0 0; }
+    .model-corner.bl { bottom: 6px; left: 6px;  border-bottom-width: 2px; border-left-width: 2px;  border-radius: 0 0 0 4px; }
+    .model-corner.br { bottom: 6px; right: 6px; border-bottom-width: 2px; border-right-width: 2px; border-radius: 0 0 4px 0; }
+
+    /* ── ข้อมูลโปรไฟล์ (ชื่อ + คำอธิบาย) ── */
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* ป้ายกำกับ "Thai VTuber" */
+    .vt-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      font-weight: 700;
+      color: #3f6212;
+      background: rgba(163,230,53,0.2);
+      border: 1px solid rgba(163,230,53,0.5);
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    /* ชื่อตัวละครหลัก */
+    .vt-name {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      color: #1a2e05;
+      line-height: 1.1;
+      margin-bottom: 4px;
+      text-shadow: 0 0 20px rgba(163,230,53,0.3);
+    }
+
+    /* ชื่อภาษาญี่ปุ่น */
+    .vt-name-jp {
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      letter-spacing: 0.4em;
+      font-weight: 300;
+      margin-bottom: 16px;
+    }
+
+    /* คำอธิบายตัวละคร */
+    .vt-desc {
+      font-size: 0.85rem;
+      color: rgba(26,46,5,0.7);
+      line-height: 1.7;
+      max-width: 500px;
+      border-left: 2px solid rgba(163,230,53,0.5);
+      padding-left: 12px;
+    }
+
+    /* ── ตารางสถิติ (Stats Grid) ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 24px 36px;
+      border-bottom: 1px solid rgba(163,230,53,0.2);
+    }
+
+    /* กล่องสถิติแต่ละรายการ */
+    .stat-item {
+      background: rgba(163,230,53,0.07);
+      border: 1px solid rgba(163,230,53,0.2);
+      border-radius: 12px;
+      padding: 16px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .stat-item:hover {
+      border-color: rgba(163,230,53,0.45);
+      background: rgba(163,230,53,0.14);
+    }
+
+    /* เส้นสีเขียวด้านซ้ายของกล่องสถิติ */
+    .stat-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--green-main), transparent);
+      opacity: 0.7;
+    }
+
+    /* ป้ายชื่อสถิติ */
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ค่าสถิติ */
+    .stat-value {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      font-weight: 400;
+    }
+
+    .stat-icon { font-size: 0.8rem; }
+
+    /* ── ส่วนงานอดิเรก (Hobbies) ── */
+    .hobbies-section {
+      padding: 20px 36px 28px;
+    }
+
+    /* หัวข้อ section พร้อมเส้นประกอบ */
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* เส้น gradient หลังหัวข้อ */
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(163,230,53,0.35), transparent);
+    }
+
+    /* กลุ่ม Tag งานอดิเรก */
+    .hobby-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Tag แต่ละรายการ */
+    .hobby-tag {
+      background: rgba(163,230,53,0.12);
+      border: 1px solid rgba(163,230,53,0.35);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      color: #3f6212;
+      transition: all 0.3s;
+    }
+
+    .hobby-tag:hover {
+      background: rgba(163,230,53,0.25);
+      border-color: rgba(163,230,53,0.6);
+      transform: translateY(-2px);
+    }
+
+    /* ── ปุ่มไปหน้าถัดไป (Nav Button) ── */
+    .nav-btn {
+      margin-top: 28px;
+      margin-bottom: 40px;
+      z-index: 1;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .nav-btn:hover {
+      color: var(--green-main);
+    }
+
+    /* วงกลมปุ่มพร้อม Pulse animation */
+    .nav-btn-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid rgba(163,230,53,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      background: rgba(163,230,53,0.1);
+      transition: all 0.3s;
+      animation: pulse-ring 2.5s ease-in-out infinite;
+    }
+
+    /* แอนิเมชันวงกลมเต้นพร้อม Glow */
+    @keyframes pulse-ring {
+      0%, 100% { box-shadow: 0 0 0 0   rgba(163,230,53,0.4); }
+      50%       { box-shadow: 0 0 0 10px rgba(163,230,53,0); }
+    }
+
+    .nav-btn:hover .nav-btn-circle {
+      background: rgba(163,230,53,0.22);
+      border-color: rgba(163,230,53,0.7);
+      box-shadow: 0 0 20px rgba(163,230,53,0.25);
+    }
+
+
+    /* ══════════════════════════════════════════════
+       7. หน้า 2 — ช่อง YouTube (YouTube Page)
+    ══════════════════════════════════════════════ */
+    #page2 {
+      justify-content: flex-start;
+      align-items: center;
+      padding: 60px 24px;
+      min-height: 100vh;
+    }
+
+    /* ── หัวเรื่องหน้า YouTube ── */
+    .yt-header {
+      text-align: center;
+      margin-bottom: 48px;
+      z-index: 1;
+    }
+
+    .yt-header-top {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .yt-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      color: #4d7c0f;
+      text-shadow: 0 0 30px rgba(163,230,53,0.35);
+      margin-bottom: 8px;
+    }
+
+    .yt-sub {
+      font-size: 0.85rem;
+      color: rgba(26,46,5,0.5);
+    }
+
+    /* ── การ์ดช่อง YouTube ── */
+    .channel-card {
+      z-index: 1;
+      background: linear-gradient(135deg, rgba(254,252,232,0.97) 0%, rgba(254,249,195,0.98) 100%);
+      border: 1px solid rgba(163,230,53,0.3);
+      border-radius: 24px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 0 60px rgba(163,230,53,0.12), 0 20px 60px rgba(234,179,8,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .channel-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 0 80px rgba(163,230,53,0.2), 0 30px 80px rgba(234,179,8,0.12);
+      border-color: rgba(163,230,53,0.55);
+    }
+
+    /* เงา Gradient ด้านล่างการ์ด */
+    .channel-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 60%, rgba(163,230,53,0.05) 100%);
+      pointer-events: none;
+    }
+
+    /* แถบแบนเนอร์บนการ์ดช่อง */
+    .channel-banner-strip {
+      width: 100%;
+      height: 100px;
+      background: linear-gradient(135deg, #d9f99d 0%, #fef08a 50%, #bef264 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ไอคอนประกอบบนแบนเนอร์ */
+    .channel-banner-strip::before {
+      content: '🍋 🌿 🐾';
+      font-size: 2rem;
+      letter-spacing: 1rem;
+      opacity: 0.3;
+    }
+
+    /* เงาด้านล่างแบนเนอร์ */
+    .channel-banner-strip::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent, rgba(254,252,232,0.7));
+    }
+
+    /* เนื้อหาภายในการ์ด */
+    .channel-body {
+      padding: 0 28px 28px;
+      margin-top: -36px; /* ซ้อนทับแบนเนอร์เพื่อให้ Logo ลอยขึ้น */
+      position: relative;
+      z-index: 1;
+    }
+
+    /* โลโก้ช่องทรงกลม */
+    .channel-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a3e635, #facc15);
+      border: 3px solid var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 12px;
+      box-shadow: 0 0 20px rgba(163,230,53,0.5);
+      position: relative;
+    }
+
+    /* วงแหวนรอบโลโก้ */
+    .channel-logo::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid rgba(163,230,53,0.45);
+    }
+
+    /* ชื่อช่อง */
+    .channel-name {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.2rem;
+      color: #1a2e05;
+      margin-bottom: 4px;
+    }
+
+    /* Handle (@username) */
+    .channel-handle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    /* แถวสถิติช่อง (สมาชิก / วิดีโอ) */
+    .channel-stats-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .channel-stat {
+      font-size: 0.78rem;
+      color: rgba(26,46,5,0.6);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .channel-stat strong {
+      color: #4d7c0f;
+      font-weight: 600;
+    }
+
+    /* คำอธิบายช่อง */
+    .channel-desc {
+      font-size: 0.8rem;
+      color: rgba(26,46,5,0.55);
+      line-height: 1.7;
+      border-top: 1px solid rgba(163,230,53,0.2);
+      padding-top: 14px;
+      margin-bottom: 20px;
+    }
+
+    /* ปุ่มลิงก์ไป YouTube */
+    .yt-link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, rgba(163,230,53,0.2), rgba(132,204,22,0.15));
+      border: 1px solid rgba(163,230,53,0.5);
+      border-radius: 12px;
+      color: #3f6212;
+      font-family: inherit;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      text-decoration: none;
+    }
+
+    .yt-link-btn:hover {
+      background: linear-gradient(135deg, rgba(163,230,53,0.35), rgba(132,204,22,0.28));
+      border-color: rgba(163,230,53,0.7);
+      box-shadow: 0 0 20px rgba(163,230,53,0.25);
+      transform: translateY(-1px);
+    }
+
+
+    /* ══════════════════════════════════════════════
+       8. หน้า 3 — อวยพรวันเกิด (Birthday Page)
+    ══════════════════════════════════════════════ */
+    #page3 {
+      justify-content: center;
+      align-items: center;
+      padding: 40px 24px;
+      overflow: hidden;
+    }
+
+    /* กล่องห่อการ์ดวันเกิด */
+    .bday-wrapper {
+      z-index: 1;
+      width: 100%;
+      max-width: 600px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* การ์ดอวยพรวันเกิดหลัก */
+    .bday-card {
+      background: linear-gradient(160deg, rgba(254,252,232,0.98) 0%, rgba(254,249,195,0.98) 50%, rgba(254,252,232,0.97) 100%);
+      border: 2px solid rgba(163,230,53,0.4);
+      border-radius: 28px;
+      padding: 48px 40px;
+      box-shadow: 0 0 80px rgba(250,204,21,0.2), 0 30px 80px rgba(163,230,53,0.15);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* แสง Conic Gradient หมุนรอบการ์ด */
+    .bday-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0%,
+        rgba(0, 0, 0, 0.06) 25%,
+        transparent 50%,
+        rgba(163,230,53,0.05) 75%,
+        transparent 100%
+      );
+      animation: rotate-glow 12s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes rotate-glow {
+      from { transform: rotate(0deg);   }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* แถว Emoji บนการ์ดวันเกิด — กระเด้งขึ้นลง */
+    .bday-emoji-row {
+      font-size: 2.5rem;
+      letter-spacing: 0.2em;
+      margin-bottom: 20px;
+      animation: bounce-icons 1.5s ease-in-out infinite;
+    }
+
+    /* แอนิเมชันกระเด้งขึ้นลง */
+    @keyframes bounce-icons {
+      0%, 100% { transform: translateY(0);   }
+      50%       { transform: translateY(-6px); }
+    }
+
+    /* ป้ายข้อความเล็กเหนือชื่อ */
+    .bday-title-small {
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    /* ชื่อหลัก "Happy Birthday" — ไล่สีเลมอน */
+    .bday-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.6rem, 5vw, 2.8rem);
+      line-height: 1.15;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #eab308 0%, #a3e635 40%, #84cc16 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+    }
+
+    /* ชื่อ VTuber สีทอง */
+    .bday-name {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: var(--accent-gold);
+      text-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+      margin-bottom: 24px;
+    }
+
+    /* เส้นคั่น Divider */
+    .bday-divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #eab308, transparent);
+      margin: 0 auto 24px;
+    }
+
+    /* ข้อความอวยพร */
+    .bday-message {
+      font-size: 0.9rem;
+      color: rgba(0, 0, 0, 0.78);
+      line-height: 1.9;
+      margin-bottom: 28px;
+      font-weight: 300;
+    }
+
+    /* ข้อความภาษาญี่ปุ่น */
+    .bday-jp {
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      font-size: 0.85rem;
+      color: rgba(0, 0, 0, 0.65);
+      letter-spacing: 0.3em;
+      margin-bottom: 32px;
+      font-weight: 300;
+    }
+
+    /* ป้ายวันที่เกิดทรงกลม */
+    .bday-date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(163,230,53,0.12);
+      border: 1px solid rgba(163,230,53,0.35);
+      border-radius: 100px;
+      padding: 10px 24px;
+      font-size: 0.8rem;
+      color: #4d7c0f;
+      letter-spacing: 0.1em;
+      margin-bottom: 32px;
+    }
+
+    /* ไอคอน Firework ลอยประกอบ */
+    .firework {
+      position: absolute;
+      font-size: 1.5rem;
+      animation: firework-pop 2s ease-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes firework-pop {
+      0%   { transform: scale(0)   rotate(0deg);   opacity: 1;   }
+      50%  { transform: scale(1.2) rotate(180deg); opacity: 0.8; }
+      100% { transform: scale(0)   rotate(360deg); opacity: 0;   }
+    }
+
+
+    /* ══════════════════════════════════════════════
+       9. ปุ่มนำทางย้อนกลับ (Back / Nav Controls)
+    ══════════════════════════════════════════════ */
+    .nav-controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      z-index: 1;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .back-btn {
+      background: rgba(163,230,53,0.08);
+      border: 1px solid rgba(163,230,53,0.3);
+      border-radius: 100px;
+      padding: 10px 24px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+    }
+
+    .back-btn:hover {
+      border-color: rgba(163,230,53,0.55);
+      color: #4d7c0f;
+      background: rgba(163,230,53,0.16);
+    }
+
+
+    /* ══════════════════════════════════════════════
+       10. Responsive — หน้าจอมือถือ (< 600px)
+    ══════════════════════════════════════════════ */
+    @media (max-width: 600px) {
+      /* เรียงโมเดลกับข้อมูลแนวตั้ง */
+      .profile-top     { flex-direction: column; align-items: flex-start; padding: 24px 20px 20px; }
+      .model-frame     { width: 140px; height: 180px; }
+      .stats-grid      { grid-template-columns: 1fr 1fr; gap: 8px; padding: 16px 20px; }
+      .hobbies-section { padding: 16px 20px 24px; }
+      .bday-card       { padding: 36px 24px; }
+    }
+
+
+    /* ── About Me Image Gallery ── */
+    .about-gallery {
+      width: 100%;
+      max-width: 1000px;
+      padding: 0 24px 40px;
+      z-index: 1;
+    }
+    .about-gallery-title {
+      text-align: center;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .about-gallery-row {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .about-img-card {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(163,230,53,0.35);
+      box-shadow: 0 0 30px rgba(163,230,53,0.1), 0 10px 30px rgba(234,179,8,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+      flex: 1;
+      min-width: 220px;
+      max-width: 340px;
+    }
+    .about-img-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 0 40px rgba(163,230,53,0.2), 0 16px 40px rgba(234,179,8,0.1);
+    }
+    .about-img-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ── About Me Data Section ── */
+    .about-data-section {
+      width: 100%;
+      max-width: 1000px;
+      padding: 0 24px 40px;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .about-data-title {
+      text-align: center;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .about-data-card {
+      background: rgba(163,230,53,0.06);
+      border: 1px solid rgba(163,230,53,0.2);
+      border-radius: 16px;
+      padding: 20px 24px;
+    }
+    .about-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(163,230,53,0.12);
+    }
+    .about-row:last-child { border-bottom: none; }
+    .about-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 600;
+      min-width: 120px;
+      text-transform: uppercase;
+    }
+    .about-value {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+    .about-block-title {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    /* Like / Dislike */
+    .like-dislike-wrap {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .like-block, .dislike-block {
+      flex: 1;
+      min-width: 200px;
+      background: rgba(163,230,53,0.06);
+      border: 1px solid rgba(163,230,53,0.2);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .dislike-block {
+      background: rgba(255,80,80,0.04);
+      border-color: rgba(255,80,80,0.15);
+    }
+    .ld-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .like-title  { color: var(--green-main); }
+    .dislike-title { color: #f87171; }
+    .ld-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ld-tag {
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+    }
+    .like-tag {
+      background: rgba(74,222,128,0.08);
+      border: 1px solid rgba(74,222,128,0.25);
+      color: var(--green-bright);
+    }
+    .dislike-tag {
+      background: rgba(255,80,80,0.08);
+      border: 1px solid rgba(255,80,80,0.25);
+      color: #fca5a5;
+    }
+    /* Lifegoal */
+    .lifegoal-list {
+      margin: 10px 0 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lifegoal-list li {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      line-height: 1.5;
+    }
+    .lifegoal-list li::marker { color: var(--green-main); }
+    /* Hashtag & Fan Name */
+    .hashtag-fan-wrap {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hashtag-block, .fanname-block {
+      flex: 1;
+      min-width: 180px;
+      background: rgba(74,222,128,0.04);
+      border: 1px solid rgba(74,222,128,0.15);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .htag {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 3px 0;
+      letter-spacing: 0.05em;
+    }
+    .htag-main {
+      font-size: 1rem;
+      color: var(--green-main);
+      font-weight: 700;
+    }
+    .fan-name-val {
+      font-size: 1.4rem;
+      color: var(--green-bright);
+      font-weight: 700;
+      margin: 10px 0 4px;
+    }
+    .fan-name-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════════
+       พื้นหลังประกอบ — วางไว้ก่อนทุกเนื้อหา
+  ══════════════════════════════════════════════ -->
+  <div class="ambient"></div>                         <!-- แสง Ambient สีเขียว -->
+  <div class="grid-overlay"></div>                    <!-- ลาย Grid เส้นตาราง -->
+  <div class="scanline"></div>                        <!-- เส้น Scanline จำลองหน้าจอเก่า -->
+  <div class="particles" id="particles"></div>        <!-- อนุภาคลอย (สร้างโดย JS) -->
+
+
+  <!-- ══════════════════════════════════════════════
+       หน้า 1 — โปรไฟล์ตัวละคร (Profile)
+  ══════════════════════════════════════════════ -->
+  <div class="page active" id="page1">
+
+    <!-- แบนเนอร์หัวหน้า -->
+    <div class="hero-header">
+      <div class="hero-banner">
+<div class="profile-wrap">
+  <img src="Bnnner.jpg" alt="LIMESALTZ" class="profile-img">
+</div>      <div class="banner-torii"></div>
+        <div class="banner-title">
+        
+          <span class="banner-jp">Bnnner</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- การ์ดโปรไฟล์ -->
+    <div class="profile-section">
+      <div class="profile-card">
+
+        <!-- ส่วนบน: โมเดล + ชื่อ + คำอธิบาย -->
+        <div class="profile-top">
+
+          <!-- กรอบโมเดล VTuber -->
+          <div class="model-frame">
+            <div class="model-bg" style="animation: float-model 3s ease-in-out infinite;">
+<img class="vtuber-img" src="channels4_profile.jpg" alt="Limesaltz">              <div class="model-glow"></div>
+            </div>
+            <!-- มุมตกแต่ง 4 มุม -->
+            <div class="model-corner tl"></div>
+            <div class="model-corner tr"></div>
+            <div class="model-corner bl"></div>
+            <div class="model-corner br"></div>
+          </div>
+
+          <!-- ชื่อและคำอธิบาย -->
+          <div class="profile-info">
+            <div class="vt-tag">✦ Thai VTuber</div>
+            <div class="vt-name">LIMESALTZ</div>
+            <div class="vt-name-jp">ไลม์,ลิม</div>
+            <div class="vt-desc">
+              สวัสดีค่ะ! ยินดีต้อนรับสู่ช่องของ LIMESALTZ 🍋
+              VTuber ไทย พูดภาษาไทย, อังกฤษ และนิดหน่อย~
+            </div>
+          </div>
+
+        </div><!-- /profile-top -->
+
+        <!-- ตารางสถิติ: วันเกิด / ส่วนสูง / อายุ / ภาษา -->
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-label"><span class="stat-icon">📅</span> วันเกิด</div>
+            <div class="stat-value">9 พฤษภาคม</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label"><span class="stat-icon">📏</span> ส่วนสูง</div>
+            <div class="stat-value">165 cm</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label"><span class="stat-icon">🎂</span> อายุ</div>
+            <div class="stat-value">2X</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label"><span class="stat-icon">🌐</span> ภาษา</div>
+            <div class="stat-value">TH · EN · นิดหน่อย</div>
+          </div>
+        </div><!-- /stats-grid -->
+
+      
+      </div><!-- /profile-card -->
+    </div><!-- /profile-section -->
+
+
+    <!-- About Me Data Section -->
+    <div class="about-data-section">
+      <div class="about-data-title">✦ About Me ✦</div>
+
+      <!-- ข้อมูลพื้นฐาน -->
+      <div class="about-data-card">
+        <div class="about-row"><span class="about-label">🍋 Name</span><span class="about-value">LIMESALTZ (ไลม์,ลิม)</span></div>
+        <div class="about-row"><span class="about-label">🎂 Birthday</span><span class="about-value">9 May</span></div>
+        <div class="about-row"><span class="about-label">📏 Height</span><span class="about-value">165 cm</span></div>
+        <div class="about-row"><span class="about-label">🎂 Age</span><span class="about-value">2X</span></div>
+        <div class="about-row"><span class="about-label">🌐 Language</span><span class="about-value">TH · EN · นิดหน่อย</span></div>
+      </div>
+
+      <!-- Like / Dislike -->
+      <div class="like-dislike-wrap">
+        <div class="like-block">
+          <div class="ld-title like-title">💚 Like</div>
+          <div class="ld-tags">
+            <span class="ld-tag like-tag">🍬 ของหวานที่ไม่หวาน(เกินไป)</span>
+            <span class="ld-tag like-tag">🎮 เล่นเกม</span>
+            <span class="ld-tag like-tag">🧴 กาชา, เรื่องไชดวง</span>
+            <span class="ld-tag like-tag">🎁 Art Toys</span>
+            <span class="ld-tag like-tag">🧃 น้ำจิ้มชิฟูด!!!</span>
+            <span class="ld-tag like-tag">☕ กลิ่นชา, กาแฟ / กลิ่นฝนตก</span>
+          </div>
+        </div>
+        <div class="dislike-block">
+          <div class="ld-title dislike-title">🚫 Dislike</div>
+          <div class="ld-tags">
+            <span class="ld-tag dislike-tag">🌑 ความมืด, บรรยากาศวังเวง</span>
+            <span class="ld-tag dislike-tag">🐜 มด, ยุง</span>
+            <span class="ld-tag dislike-tag">🥒 แตงกวา, ก้านผัก</span>
+            <span class="ld-tag dislike-tag">🐛 สิ่งมีชีวิตที่ไม่สามารถคาดเดาการเคลื่อนไหวได้</span>
+            <span class="ld-tag dislike-tag">💨 กลิ่นแรงๆ กลิ่นฉุนเกินไป</span>
+            <span class="ld-tag dislike-tag">🕵️ เกม Stealth</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hobbie -->
+    
+      <!-- Lifegoal -->
+      <div class="about-data-card">
+        <div class="about-block-title">🌟 Lifegoal</div>
+        <ol class="lifegoal-list">
+          <li>ไปเที่ยวญี่ปุ่นในฝันมาตลอด</li>
+          <li>มีผู้ติดตาม 10,000 คน</li>
+          <li>ร้องเพลงดีขึ้น</li>
+          <li>ไปเจอนักมายากล์ที่ชื่นชอบ</li>
+          <li>มีคนมาดูไลฟ์ 40-100</li>
+        </ol>
+      </div>
+
+      <!-- Hashtag & Fan Name -->
+      <div class="hashtag-fan-wrap">
+        <div class="hashtag-block">
+          <div class="about-block-title"># Hastag</div>
+          <div class="ld-tags" style="margin-top:10px;flex-direction:column;align-items:flex-start;">
+            <span class="htag htag-main">#มะนาวเค็ม</span>
+            <span class="htag">#LimesLIVEz</span>
+            <span class="htag">#LimesARTz</span>
+            <span class="htag">#LimesNSFWz</span>
+            <span class="htag">#Limemez</span>
+            <span class="htag">#Limeไปเรื่อย</span>
+          </div>
+        </div>
+        
+      </div>
+
+    </div>
+
+    <!-- ปุ่มไปหน้า YouTube -->
+    <button class="nav-btn" onclick="goTo('page2')">
+      <div class="nav-btn-circle">▶</div>
+      <span>ช่อง YouTube</span>
+    </button>
+
+  </div><!-- /page1 -->
+
+
+  <!-- ══════════════════════════════════════════════
+       หน้า 2 — ช่อง YouTube (YouTube Channel)
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="page2">
+
+    <!-- หัวเรื่อง -->
+    <div class="yt-header">
+      <div class="yt-header-top">✦ Channel ✦</div>
+      <div class="yt-title">YouTube Channel</div>
+      <div class="yt-sub">กดที่การ์ดเพื่อเข้าชมช่องบน YouTube</div>
+    </div>
+
+    <!-- การ์ดช่อง — คลิกทั้งการ์ดเพื่อเปิด YouTube -->
+    <div class="channel-card" onclick="window.open('https://www.youtube.com/@limesaltz', '_blank')">
+
+      <!-- แถบแบนเนอร์บน -->
+      <div class="channel-banner-strip"></div>
+
+      <!-- เนื้อหาการ์ด -->
+      <div class="channel-body">
+   <img class="vtuber-img" src="channels4_profile.jpg" alt="Limesaltz">
+        <div class="channel-handle">@LIMESALTZ Ch.⌜VZ⌟</div>
+
+        <!-- สถิติช่อง -->
+        <div class="channel-stats-row">
+          <div class="channel-stat">👥 <strong>6.97K</strong> subscribers</div>
+          <div class="channel-stat">🎬 <strong>430</strong> videos</div>
+        </div>
+
+        <!-- คำอธิบายช่อง -->
+        <div class="channel-desc">
+         Limesaltz วีทูปเบอร์มะนาวเค็ม ที่อารมณ์ดี นิสัยเค็ม กลิ่นตัวเปรี้ยวเองค่าา 🌿
+        </div>
+
+        <!-- ปุ่มลิงก์ (stopPropagation ป้องกัน click ซ้ำกับการ์ด) -->
+        <a
+          class="yt-link-btn"
+          href="https://www.youtube.com/@limesaltz"
+          target="_blank"
+          onclick="event.stopPropagation()"
+        >
+          <span>▶</span> เข้าชมช่อง YouTube
+        </a>
+      </div><!-- /channel-body -->
+
+    </div><!-- /channel-card -->
+
+    <!-- ปุ่มนำทาง -->
+    <div class="nav-controls">
+      <button class="back-btn" onclick="goTo('page1')">← กลับ</button>
+      <button
+        class="back-btn"
+        onclick="goTo('page3')"
+        style="color: var(--green-bright); border-color: rgba(74,222,128,0.35);"
+      >
+        🎂 หน้าวันเกิด →
+      </button>
+    </div>
+
+  </div><!-- /page2 -->
+
+
+  <!-- ══════════════════════════════════════════════
+       หน้า 3 — อวยพรวันเกิด (Birthday)
+  ══════════════════════════════════════════════ -->
+  <div class="page" id="page3">
+
+    <div class="bday-wrapper">
+
+      <!-- ไอคอน Firework ลอยรอบการ์ด (5 จุด ต่าง delay) -->
+      <div class="firework" style="top:5%;    left:10%;  animation-delay:0s;   animation-duration:2.2s;">🍋</div>
+      <div class="firework" style="top:8%;    right:12%; animation-delay:0.7s; animation-duration:1.8s;">✨</div>
+      <div class="firework" style="bottom:12%; left:8%;  animation-delay:1.2s; animation-duration:2s;"  >🎊</div>
+      <div class="firework" style="bottom:8%; right:10%; animation-delay:0.4s; animation-duration:2.4s;">🎉</div>
+      <div class="firework" style="top:15%;   left:35%;  animation-delay:0.9s; animation-duration:1.6s;">💛</div>
+
+      <!-- การ์ดอวยพรวันเกิด -->
+      <div class="bday-card">
+
+        <!-- Emoji กระเด้งด้านบน -->
+        <div class="bday-emoji-row">🍋 🎂 🍋</div>
+
+        <!-- หัวเรื่อง -->
+        <div class="bday-title-small">✦ Happy Birthday ✦</div>
+        <div class="bday-title">Happy Birthday</div>
+        <div class="bday-name">LIME! 🎉</div>
+        <div class="bday-divider"></div>
+
+        <!-- ข้อความอวยพรภาษาไทย -->
+        <div class="bday-message">
+          ขอแสดงความยินดีกับวันคล้ายวันเกิดของ<br>
+          <strong style="color: var(--green-neon)">LIMESALTZ</strong><br><br>
+        สุขสันต์วันเกิดนะ 🎂
+ขอให้ปีนี้เป็นปีที่พยายามกับสิ่งที่อยากทำให้เต็มที่
+ถึงมันจะเหนื่อยบ้าง แต่เชื่อว่ามันจะพาไปสู่อนาคตที่ดีแน่นอน ✨<br>
+          และมีแต่สิ่งดีๆ เข้ามาในชีวิตตลอดไปนะครับ 💚
+        </div>
+
+        <!-- ข้อความภาษาญี่ปุ่น -->
+        <div class="bday-jp">お誕生日おめでとうございます！</div>
+
+        <!-- ป้ายวันที่ -->
+        <div class="bday-date-badge">
+          📅 &nbsp; 9 may &nbsp; | &nbsp; 🎂 Anniversary
+        </div>
+
+        <!-- แถว Emoji กระเด้งด้านล่าง -->
+        <div style="font-size: 2rem; letter-spacing: 0.5em; animation: bounce-icons 2s ease-in-out infinite;">
+          🌟 🍋 🎊 🍋 🌟
+        </div>
+
+      </div><!-- /bday-card -->
+    </div><!-- /bday-wrapper -->
+
+    <!-- ปุ่มนำทาง -->
+    <div class="nav-controls" style="margin-top: 24px;">
+      <button class="back-btn" onclick="goTo('page2')">← กลับ Channel</button>
+      <button class="back-btn" onclick="goTo('page1')" style="color: var(--text-muted);">🏠 หน้าแรก</button>
+    </div>
+
+  </div><!-- /page3 -->
+
+
+  <!-- ══════════════════════════════════════════════
+       JavaScript — ฟังก์ชันหลักของเว็บ
+  ══════════════════════════════════════════════ -->
+  <script>
+
+    /* ──────────────────────────────────────────────
+       สร้างอนุภาคลอย (Floating Particles)
+       — วนลูป 30 รอบ สร้าง div.particle แต่ละชิ้น
+         มีค่าสุ่ม: ตำแหน่ง / ขนาด / ความเร็ว / หน่วง
+    ────────────────────────────────────────────── */
+    const กล่องอนุภาค = document.getElementById('particles');
+
+    for (let i = 0; i < 30; i++) {
+      const อนุภาค = document.createElement('div');
+      อนุภาค.className = 'particle';
+      อนุภาค.style.cssText = `
+        left:               ${Math.random() * 100}%;
+        animation-duration: ${6 + Math.random() * 10}s;
+        animation-delay:    ${Math.random() * 8}s;
+        --dx:               ${(Math.random() - 0.5) * 60}px;
+        width:              ${1 + Math.random() * 2}px;
+        height:             ${1 + Math.random() * 2}px;
+        opacity:            ${0.3 + Math.random() * 0.4};
+      `;
+      กล่องอนุภาค.appendChild(อนุภาค);
+    }
+
+
+    /* ──────────────────────────────────────────────
+       ฟังก์ชันเปลี่ยนหน้า (Page Navigation)
+       พารามิเตอร์: รหัสหน้า — id ของ div.page ที่ต้องการ
+       ขั้นตอน:
+         1. ลบ class "active" ออกจากทุกหน้า
+         2. เพิ่ม class "active" ให้หน้าที่ต้องการ
+         3. เลื่อน scroll กลับขึ้นด้านบนสุด
+    ────────────────────────────────────────────── */
+    function goTo(รหัสหน้า) {
+      /* ซ่อนทุกหน้า */
+      document.querySelectorAll('.page').forEach(หน้า => {
+        หน้า.classList.remove('active');
+      });
+
+      /* แสดงหน้าที่ต้องการ */
+      document.getElementById(รหัสหน้า).classList.add('active');
+
+      /* เลื่อนกลับขึ้นด้านบน */
+      window.scrollTo(0, 0);
+    }
+
+    
+  </script>
+<audio id="bgm" src="BGM/[Free Royalty] Instrumental Japanese Music [No Copyright].mp3" loop></audio>
+<button onclick="toggleBGM()" style="position:fixed;bottom:20px;right:20px;z-index:999;
+  background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.4);
+  color:#86efac;border-radius:50%;width:44px;height:44px;font-size:1.2rem;cursor:pointer;">
+  🎵
+</button>
+<script>
+  const bgm = document.getElementById('bgm');
+  let playing = false;
+
+  document.addEventListener('click', () => {
+    if (!playing) { bgm.play(); playing = true; }
+  }, { once: true });
+
+  function toggleBGM() {
+    if (bgm.paused) { bgm.play(); playing = true; }
+    else            { bgm.pause(); playing = false; }
+  }
+</script>
+</body>
+</html>
